@@ -24,6 +24,7 @@ type Config struct {
 	ApiSecret string
 	DnsZone   string
 	ServiceId string
+	BaseUrl   string
 }
 
 type DnsRecord struct {
@@ -79,9 +80,11 @@ func NewClient(config *Config) *Client {
 	}
 }
 
-// Get base API URL.
 func (c *Client) BaseUrl() string {
-	return "https://rest.active24.cz"
+	if baseUrl := strings.TrimSpace(c.Config.BaseUrl); baseUrl != "" {
+		return strings.TrimSuffix(baseUrl, "/")
+	}
+	return "https://rest.websupport.se"
 }
 
 // Get full API URL.

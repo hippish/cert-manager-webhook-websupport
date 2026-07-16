@@ -1,24 +1,32 @@
-# cert-manager-webhook-active24cz
+# cert-manager-webhook-websupport
 - For [cert-manager](https://cert-manager.io/docs/)
-- Using [Active24](https://rest.active24.cz/v2/docs) /
+- Using [Websupport.se](https://rest.websupport.se/v2/docs) /
 [Websupport REST API v2.0](https://rest.websupport.sk/v2/docs)
 - Inspired by
-[`websupport`](https://github.com/bratislava/cert-manager-webhook-websupport)
-and [`active24`](https://github.com/rkosegi/cert-manager-webhook-active24) webhooks
-- Developed at [Merica s.r.o.](https://merica.cz)
+  [`websupport`](https://github.com/bratislava/cert-manager-webhook-websupport)
+  and [`active24`](https://github.com/rkosegi/cert-manager-webhook-active24) webhooks
+- Forked from [SpeedGriffon/cert-manager-webhook-active24cz](https://github.com/SpeedGriffon/cert-manager-webhook-active24cz)
 
 ## Usage
 1. Install the [chart](chart/)
 ```bash
-helm -n cert-manager upgrade -i cert-manager-webhook-active24cz chart/
+helm -n cert-manager upgrade -i cert-manager-webhook-websupport chart/
 ```
 
 2. Create a secret with your credentials
 ```bash
-kubectl -n cert-manager create secret generic active24cz \
+kubectl -n cert-manager create secret generic websupport \
   --from-literal apiKey="$API_KEY" \
   --from-literal apiSecret="$API_SECRET" \
-  --from-literal serviceId="$SERVICE_ID"
+  --from-literal serviceId="$SERVICE_ID" 
+```
+To run against another provider, include their baseUrl
+```bash
+kubectl -n cert-manager create secret generic websupport \
+  --from-literal apiKey="$API_KEY" \
+  --from-literal apiSecret="$API_SECRET" \
+  --from-literal serviceId="$SERVICE_ID" \
+  --from-literal baseUrl="$BASE_URL" 
 ```
 
 3. Create an issuer
@@ -39,20 +47,21 @@ spec:
             - your.tld
         dns01:
           webhook:
-            groupName: acme.merica.cz
-            solverName: active24cz
+            groupName: acme-websupport-webhook.hippish.se
+            solverName: websupport-solver
             config:
               apiKeySecretRef:
-                name: active24cz
+                name: websupport
 ```
 
 ## Testing
 1. Create a secret with your credentials
 ```bash
-kubectl create secret generic active24cz \
+kubectl create secret generic websupport \
   --from-literal apiKey="$API_KEY" \
   --from-literal apiSecret="$API_SECRET" \
   --from-literal serviceId="$SERVICE_ID" \
+  --from-literal baseUrl="$BASE_URL" \
   --dry-run=client --output yaml > testdata/secret.yaml
 ```
 

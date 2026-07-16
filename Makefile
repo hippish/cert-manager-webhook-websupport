@@ -4,7 +4,7 @@ GO ?= $(shell which go)
 OS ?= $(shell $(GO) env GOOS)
 ARCH ?= $(shell $(GO) env GOARCH)
 
-IMAGE_NAME ?= cert-manager-webhook-active24cz
+IMAGE_NAME ?= cert-manager-webhook-websupport
 IMAGE_TAG ?= latest
 
 KUBEBUILDER_VERSION=v1.35.0
@@ -38,21 +38,21 @@ push:
 .PHONY: install
 install: $(HELM_FILES)
 	helm -n cert-manager upgrade -i \
-		cert-manager-webhook-active24cz \
+		cert-manager-webhook-websupport \
 		--set image.repository=$(IMAGE_NAME) \
 		--set image.tag=$(IMAGE_TAG) \
 		chart/
 
 .PHONY: restart
 restart:
-	kubectl -n cert-manager rollout restart deployment cert-manager-webhook-active24cz
+	kubectl -n cert-manager rollout restart deployment cert-manager-webhook-websupport
 
 .PHONY: rendered-manifest.yaml
 rendered-manifest.yaml: _out/rendered-manifest.yaml
 
 _out/rendered-manifest.yaml: $(HELM_FILES) | _out
 	helm -n cert-manager template \
-		cert-manager-webhook-active24cz \
+		cert-manager-webhook-websupport \
 		--set image.repository=$(IMAGE_NAME) \
 		--set image.tag=$(IMAGE_TAG) \
 		chart/ > $@

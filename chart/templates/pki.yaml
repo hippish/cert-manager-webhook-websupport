@@ -4,11 +4,11 @@
 apiVersion: cert-manager.io/v1
 kind: Issuer
 metadata:
-  name: {{ include "cert-manager-webhook-active24cz.selfSignedIssuer" . }}
+  name: {{ include "cert-manager-webhook-websupport.selfSignedIssuer" . }}
   namespace: {{ .Release.Namespace }}
   labels:
-    app: {{ include "cert-manager-webhook-active24cz.name" . }}
-    chart: {{ include "cert-manager-webhook-active24cz.chart" . }}
+    app: {{ include "cert-manager-webhook-websupport.name" . }}
+    chart: {{ include "cert-manager-webhook-websupport.chart" . }}
     release: {{ .Release.Name }}
     heritage: {{ .Release.Service }}
 spec:
@@ -20,19 +20,19 @@ spec:
 apiVersion: cert-manager.io/v1
 kind: Certificate
 metadata:
-  name: {{ include "cert-manager-webhook-active24cz.rootCACertificate" . }}
+  name: {{ include "cert-manager-webhook-websupport.rootCACertificate" . }}
   namespace: {{ .Release.Namespace }}
   labels:
-    app: {{ include "cert-manager-webhook-active24cz.name" . }}
-    chart: {{ include "cert-manager-webhook-active24cz.chart" . }}
+    app: {{ include "cert-manager-webhook-websupport.name" . }}
+    chart: {{ include "cert-manager-webhook-websupport.chart" . }}
     release: {{ .Release.Name }}
     heritage: {{ .Release.Service }}
 spec:
-  secretName: {{ include "cert-manager-webhook-active24cz.rootCACertificate" . }}
+  secretName: {{ include "cert-manager-webhook-websupport.rootCACertificate" . }}
   duration: 43800h # 5y
   issuerRef:
-    name: {{ include "cert-manager-webhook-active24cz.selfSignedIssuer" . }}
-  commonName: "ca.cert-manager-webhook-active24cz.cert-manager"
+    name: {{ include "cert-manager-webhook-websupport.selfSignedIssuer" . }}
+  commonName: "ca.cert-manager-webhook-websupport.cert-manager"
   isCA: true
 
 ---
@@ -41,16 +41,16 @@ spec:
 apiVersion: cert-manager.io/v1
 kind: Issuer
 metadata:
-  name: {{ include "cert-manager-webhook-active24cz.rootCAIssuer" . }}
+  name: {{ include "cert-manager-webhook-websupport.rootCAIssuer" . }}
   namespace: {{ .Release.Namespace }}
   labels:
-    app: {{ include "cert-manager-webhook-active24cz.name" . }}
-    chart: {{ include "cert-manager-webhook-active24cz.chart" . }}
+    app: {{ include "cert-manager-webhook-websupport.name" . }}
+    chart: {{ include "cert-manager-webhook-websupport.chart" . }}
     release: {{ .Release.Name }}
     heritage: {{ .Release.Service }}
 spec:
   ca:
-    secretName: {{ include "cert-manager-webhook-active24cz.rootCACertificate" . }}
+    secretName: {{ include "cert-manager-webhook-websupport.rootCACertificate" . }}
 
 ---
 
@@ -58,19 +58,19 @@ spec:
 apiVersion: cert-manager.io/v1
 kind: Certificate
 metadata:
-  name: {{ include "cert-manager-webhook-active24cz.servingCertificate" . }}
+  name: {{ include "cert-manager-webhook-websupport.servingCertificate" . }}
   namespace: {{ .Release.Namespace }}
   labels:
-    app: {{ include "cert-manager-webhook-active24cz.name" . }}
-    chart: {{ include "cert-manager-webhook-active24cz.chart" . }}
+    app: {{ include "cert-manager-webhook-websupport.name" . }}
+    chart: {{ include "cert-manager-webhook-websupport.chart" . }}
     release: {{ .Release.Name }}
     heritage: {{ .Release.Service }}
 spec:
-  secretName: {{ include "cert-manager-webhook-active24cz.servingCertificate" . }}
+  secretName: {{ include "cert-manager-webhook-websupport.servingCertificate" . }}
   duration: 8760h # 1y
   issuerRef:
-    name: {{ include "cert-manager-webhook-active24cz.rootCAIssuer" . }}
+    name: {{ include "cert-manager-webhook-websupport.rootCAIssuer" . }}
   dnsNames:
-  - {{ include "cert-manager-webhook-active24cz.fullname" . }}
-  - {{ include "cert-manager-webhook-active24cz.fullname" . }}.{{ .Release.Namespace }}
-  - {{ include "cert-manager-webhook-active24cz.fullname" . }}.{{ .Release.Namespace }}.svc
+  - {{ include "cert-manager-webhook-websupport.fullname" . }}
+  - {{ include "cert-manager-webhook-websupport.fullname" . }}.{{ .Release.Namespace }}
+  - {{ include "cert-manager-webhook-websupport.fullname" . }}.{{ .Release.Namespace }}.svc

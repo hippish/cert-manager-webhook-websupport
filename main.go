@@ -7,7 +7,7 @@ import (
 	"os"
 	"strings"
 
-	"cert-manager-webhook-active24cz/api"
+	"cert-manager-webhook-websupport/api"
 
 	"github.com/cert-manager/cert-manager/pkg/acme/webhook/apis/acme/v1alpha1"
 	"github.com/cert-manager/cert-manager/pkg/acme/webhook/cmd"
@@ -31,20 +31,20 @@ func main() {
 	// You can register multiple DNS provider implementations with a single
 	// webhook, where the Name() method will be used to disambiguate between
 	// the different implementations.
-	cmd.RunWebhookServer(GroupName, &active24czSolver{})
+	cmd.RunWebhookServer(GroupName, &websupportSolver{})
 }
 
-// active24czSolver implements the provider-specific logic needed to
-// 'present' an ACME challenge TXT record for active24.cz.
+// websupportSolver implements the provider-specific logic needed to
+// 'present' an ACME challenge TXT record for Websupport-compatible APIs.
 // To do so, it must implement the `github.com/cert-manager/cert-manager/pkg/acme/webhook.Solver`
 // interface.
-type active24czSolver struct {
+type websupportSolver struct {
 	client *kubernetes.Clientset
 }
 
-// active24czConfig is a structure that is used to decode into when
+// websupportConfig is a structure that is used to decode into when
 // solving a DNS01 challenge.
-type active24czConfig struct {
+type websupportConfig struct {
 	// These fields will be set by users in the
 	// `issuer.spec.acme.dns01.providers.webhook.config` field.
 	APIKeySecretRef corev1.SecretKeySelector `json:"apiKeySecretRef"`
@@ -55,8 +55,8 @@ type active24czConfig struct {
 // This should be unique **within the group name**, i.e. you can have two
 // solvers configured with the same Name() **so long as they do not co-exist
 // within a single webhook deployment**.
-func (c *active24czSolver) Name() string {
-	return "active24cz"
+func (c *websupportSolver) Name() string {
+	return "websupport-solver"
 }
 
 // Present is responsible for actually presenting the DNS record with the
@@ -64,7 +64,7 @@ func (c *active24czSolver) Name() string {
 // This method should tolerate being called multiple times with the same value.
 // cert-manager itself will later perform a self check to ensure that the
 // solver has correctly configured the DNS provider.
-func (c *active24czSolver) Present(ch *v1alpha1.ChallengeRequest) error {
+func (c *websupportSolver) Present(ch *v1alpha1.ChallengeRequest) error {
 	return c.makeRequest(ch, (*api.Client).CreateRecord)
 }
 
@@ -74,7 +74,7 @@ func (c *active24czSolver) Present(ch *v1alpha1.ChallengeRequest) error {
 // value provided on the ChallengeRequest should be cleaned up.
 // This is in order to facilitate multiple DNS validations for the same domain
 // concurrently.
-func (c *active24czSolver) CleanUp(ch *v1alpha1.ChallengeRequest) error {
+func (c *websupportSolver) CleanUp(ch *v1alpha1.ChallengeRequest) error {
 	return c.makeRequest(ch, (*api.Client).DeleteRecord)
 }
 
@@ -85,7 +85,7 @@ func (c *active24czSolver) CleanUp(ch *v1alpha1.ChallengeRequest) error {
 // provider accounts.
 // The stopCh can be used to handle early termination of the webhook, in cases
 // where a SIGTERM or similar signal is sent to the webhook process.
-func (c *active24czSolver) Initialize(kubeClientConfig *rest.Config, stopCh <-chan struct{}) error {
+func (c *websupportSolver) Initialize(kubeClientConfig *rest.Config, stopCh <-chan struct{}) error {
 	cl, err := kubernetes.NewForConfig(kubeClientConfig)
 	if err != nil {
 		return err
@@ -95,7 +95,7 @@ func (c *active24czSolver) Initialize(kubeClientConfig *rest.Config, stopCh <-ch
 }
 
 // Make a DNS API request.
-func (c *active24czSolver) makeRequest(ch *v1alpha1.ChallengeRequest, req api.Request) error {
+func (c *websupportSolver) makeRequest(ch *v1alpha1.ChallengeRequest, req api.Request) error {
 	secret, err := c.loadSecret(ch)
 	if err != nil {
 		return err
@@ -104,7 +104,7 @@ func (c *active24czSolver) makeRequest(ch *v1alpha1.ChallengeRequest, req api.Re
 }
 
 // Load a Kubernetes secret.
-func (c *active24czSolver) loadSecret(ch *v1alpha1.ChallengeRequest) (*corev1.Secret, error) {
+func (c *websupportSolver) loadSecret(ch *v1alpha1.ChallengeRequest) (*corev1.Secret, error) {
 	cfg, err := loadConfig(ch.Config)
 	if err != nil {
 		return nil, err
@@ -125,10 +125,11 @@ func (c *active24czSolver) loadSecret(ch *v1alpha1.ChallengeRequest) (*corev1.Se
 func newClient(ch *v1alpha1.ChallengeRequest, secret *corev1.Secret) *api.Client {
 	return api.NewClient(
 		&api.Config{
-			ApiKey:    string(secret.Data["apiKey"]),
-			ApiSecret: string(secret.Data["apiSecret"]),
+			ApiKey:    strings.TrimSpace(string(secret.Data["apiKey"])),
+			ApiSecret: strings.TrimSpace(string(secret.Data["apiSecret"])),
 			DnsZone:   strings.TrimSuffix("."+ch.ResolvedZone, "."),
-			ServiceId: string(secret.Data["serviceId"]),
+			ServiceId: strings.TrimSpace(string(secret.Data["serviceId"])),
+			BaseUrl:   strings.TrimSpace(string(secret.Data["baseUrl"])),
 		})
 }
 
@@ -144,8 +145,8 @@ func dnsRecord(ch *v1alpha1.ChallengeRequest) *api.DnsRecord {
 
 // loadConfig is a small helper function that decodes JSON configuration into
 // the typed config struct.
-func loadConfig(cfgJSON *extev1.JSON) (active24czConfig, error) {
-	cfg := active24czConfig{}
+func loadConfig(cfgJSON *extev1.JSON) (websupportConfig, error) {
+	cfg := websupportConfig{}
 	// handle the 'base case' where no configuration has been provided
 	if cfgJSON == nil {
 		return cfg, nil

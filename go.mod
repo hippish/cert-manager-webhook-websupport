@@ -1,4 +1,4 @@
-module cert-manager-webhook-active24cz
+module cert-manager-webhook-websupport
 
 go 1.26.4
 
