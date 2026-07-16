@@ -85,7 +85,7 @@ func (c *Client) BaseUrl() string {
 	if c.Config.BaseUrl != "" {
 		return strings.TrimSuffix(c.Config.BaseUrl, "/")
 	}
-	return "https://rest.active24.cz"
+	return "https://rest.websupport.se"
 }
 
 // Get full API URL.

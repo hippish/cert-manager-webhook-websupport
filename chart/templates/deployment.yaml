@@ -1,30 +1,30 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: {{ include "cert-manager-webhook-active24cz.fullname" . }}
+  name: {{ include "cert-manager-webhook-websupport.fullname" . }}
   namespace: {{ .Release.Namespace }}
   labels:
-    app: {{ include "cert-manager-webhook-active24cz.name" . }}
-    chart: {{ include "cert-manager-webhook-active24cz.chart" . }}
+    app: {{ include "cert-manager-webhook-websupport.name" . }}
+    chart: {{ include "cert-manager-webhook-websupport.chart" . }}
     release: {{ .Release.Name }}
     heritage: {{ .Release.Service }}
 spec:
   replicas: {{ .Values.replicaCount }}
   selector:
     matchLabels:
-      app: {{ include "cert-manager-webhook-active24cz.name" . }}
+      app: {{ include "cert-manager-webhook-websupport.name" . }}
       release: {{ .Release.Name }}
   template:
     metadata:
       labels:
-        app: {{ include "cert-manager-webhook-active24cz.name" . }}
+        app: {{ include "cert-manager-webhook-websupport.name" . }}
         release: {{ .Release.Name }}
     spec:
       {{- with .Values.imagePullSecrets }}
       imagePullSecrets:
         {{- toYaml . | nindent 8 }}
       {{- end }}
-      serviceAccountName: {{ include "cert-manager-webhook-active24cz.fullname" . }}
+      serviceAccountName: {{ include "cert-manager-webhook-websupport.fullname" . }}
       {{- with .Values.podSecurityContext }}
       securityContext:
         {{- toYaml . | nindent 8 }}
@@ -69,7 +69,7 @@ spec:
       volumes:
         - name: certs
           secret:
-            secretName: {{ include "cert-manager-webhook-active24cz.servingCertificate" . }}
+            secretName: {{ include "cert-manager-webhook-websupport.servingCertificate" . }}
       {{- with .Values.nodeSelector }}
       nodeSelector:
         {{- toYaml . | nindent 8 }}

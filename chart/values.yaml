@@ -8,14 +8,14 @@
 # The name will need to be referenced in each Issuer's `webhook` stanza to
 # inform cert-manager of where to send ChallengePayload resources in order to
 # solve the DNS01 challenge.
-groupName: acme.merica.cz
+groupName: acme-websupport-webhook.hippish.se
 
 certManager:
   namespace: cert-manager
   serviceAccountName: cert-manager
 
 image:
-  repository: ghcr.io/speedgriffon/cert-manager-webhook-active24cz
+  repository: ghcr.io/hippish/cert-manager-webhook-websupport
   pullPolicy: Always
   tag: ""
 

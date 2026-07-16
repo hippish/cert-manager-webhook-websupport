@@ -7,7 +7,7 @@ import (
 	"os"
 	"strings"
 
-	"cert-manager-webhook-active24cz/api"
+	"cert-manager-webhook-websupport/api"
 
 	"github.com/cert-manager/cert-manager/pkg/acme/webhook/apis/acme/v1alpha1"
 	"github.com/cert-manager/cert-manager/pkg/acme/webhook/cmd"
@@ -56,7 +56,7 @@ type active24czConfig struct {
 // solvers configured with the same Name() **so long as they do not co-exist
 // within a single webhook deployment**.
 func (c *active24czSolver) Name() string {
-	return "active24cz"
+	return "websupport-solver"
 }
 
 // Present is responsible for actually presenting the DNS record with the
