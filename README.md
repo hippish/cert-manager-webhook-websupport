@@ -53,6 +53,7 @@ kubectl create secret generic active24cz \
   --from-literal apiKey="$API_KEY" \
   --from-literal apiSecret="$API_SECRET" \
   --from-literal serviceId="$SERVICE_ID" \
+  --from-literal baseUrl="$BASE_URL" \
   --dry-run=client --output yaml > testdata/secret.yaml
 ```
 

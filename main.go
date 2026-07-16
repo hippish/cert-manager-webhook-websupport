@@ -129,6 +129,7 @@ func newClient(ch *v1alpha1.ChallengeRequest, secret *corev1.Secret) *api.Client
 			ApiSecret: string(secret.Data["apiSecret"]),
 			DnsZone:   strings.TrimSuffix("."+ch.ResolvedZone, "."),
 			ServiceId: string(secret.Data["serviceId"]),
+			BaseUrl:   string(secret.Data["baseUrl"]),
 		})
 }
 
