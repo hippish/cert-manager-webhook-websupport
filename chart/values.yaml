@@ -10,6 +10,8 @@
 # solve the DNS01 challenge.
 groupName: acme-websupport-webhook.hippish.se
 
+replicaCount: 1
+
 certManager:
   namespace: cert-manager
   serviceAccountName: cert-manager
@@ -18,6 +20,8 @@ image:
   repository: ghcr.io/hippish/cert-manager-webhook-websupport
   pullPolicy: Always
   tag: ""
+
+imagePullSecrets: []
 
 nameOverride: ""
 fullnameOverride: ""

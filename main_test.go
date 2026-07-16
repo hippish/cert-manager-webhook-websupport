@@ -21,7 +21,7 @@ func TestRunsSuite(t *testing.T) {
 
 	log.SetLogger(klog.NewKlogr())
 
-	fixture := test.NewFixture(&active24czSolver{},
+	fixture := test.NewFixture(&websupportSolver{},
 		test.SetResolvedZone(zone),
 		test.SetStrict(true),
 		test.SetPropagationLimit(time.Minute*10),

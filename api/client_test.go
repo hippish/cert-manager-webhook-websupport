@@ -42,6 +42,17 @@ func TestClient_BaseUrl(t *testing.T) {
 			},
 			expected: "https://api.example.com",
 		},
+        {
+            name: "custom base url with whitespace",
+            config: &Config{
+                ApiKey:    "key",
+                ApiSecret: "secret",
+                DnsZone:   "example.com",
+                ServiceId: "123",
+                BaseUrl:   " https://api.example.com/\n",
+            },
+            expected: "https://api.example.com",
+        },
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {

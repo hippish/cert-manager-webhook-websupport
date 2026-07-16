@@ -80,10 +80,9 @@ func NewClient(config *Config) *Client {
 	}
 }
 
-// Get base API URL.
 func (c *Client) BaseUrl() string {
-	if c.Config.BaseUrl != "" {
-		return strings.TrimSuffix(c.Config.BaseUrl, "/")
+	if baseUrl := strings.TrimSpace(c.Config.BaseUrl); baseUrl != "" {
+		return strings.TrimSuffix(baseUrl, "/")
 	}
 	return "https://rest.websupport.se"
 }
